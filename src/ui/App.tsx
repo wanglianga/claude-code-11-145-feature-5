@@ -24,6 +24,8 @@ import { FormulaBar } from './FormulaBar';
 import { Toolbar } from './Toolbar';
 import { Inspector } from './Inspector';
 import { DiagnosticsPanel } from './DiagnosticsPanel';
+import { GoalPlanner } from './GoalPlanner';
+import { getGoalScenario } from '../core/goalplan/scenarios';
 
 interface Toast {
   text: string;
@@ -51,6 +53,8 @@ export function App() {
   const [fillStart, setFillStart] = useState('');
   const [fillEnd, setFillEnd] = useState('');
   const [fillValue, setFillValue] = useState('');
+  const [plannerOpen, setPlannerOpen] = useState(false);
+  const [plannerSeed, setPlannerSeed] = useState<{ scenarioId: string; nonce: number } | null>(null);
   const toastTimer = useRef<number | undefined>(undefined);
 
   const showToast = useCallback((text: string, error = false) => {
@@ -289,6 +293,14 @@ export function App() {
     setSelection({ anchor: addr, focus: addr });
   }, []);
 
+  // 打开整数目标规划：先载入标准示例基础表，规划器挂载后按 seed 自动搜索
+  const openGoalPlanner = useCallback(() => {
+    const scenario = getGoalScenario('goal-example');
+    if (scenario) engine.replaceAll(scenario.entries);
+    setPlannerSeed({ scenarioId: 'goal-example', nonce: Date.now() });
+    setPlannerOpen(true);
+  }, []);
+
   const sel = selectionRect(selection);
   const diag = engine.getDiagnostics();
 
@@ -312,6 +324,7 @@ export function App() {
         showArrows={showArrows}
         setShowArrows={setShowArrows}
         onSample={onSample}
+        onOpenGoalPlanner={openGoalPlanner}
         onSave={onSave}
         onReopen={onReopen}
         onImport={onImport}
@@ -373,6 +386,19 @@ export function App() {
       </div>
 
       {toast && <div className={`toast${toast.error ? ' error' : ''}`}>{toast.text}</div>}
+
+      {plannerOpen && (
+        <GoalPlanner
+          engine={engine}
+          open={plannerOpen}
+          seed={plannerSeed}
+          version={version}
+          selectionFocus={selection.focus}
+          onClose={() => setPlannerOpen(false)}
+          onJump={jumpTo}
+          onNotify={showToast}
+        />
+      )}
     </div>
   );
 }

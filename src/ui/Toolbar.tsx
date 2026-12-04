@@ -21,6 +21,7 @@ interface Props {
   showArrows: boolean;
   setShowArrows: (b: boolean) => void;
   onSample: (id: string) => void;
+  onOpenGoalPlanner: () => void;
   onSave: () => void;
   onReopen: () => void;
   onImport: (file: File) => void;
@@ -90,6 +91,16 @@ export function Toolbar(p: Props) {
         </label>
         <button onClick={() => p.setShowArrows(!p.showArrows)}>
           {p.showArrows ? '隐藏依赖箭头' : '显示依赖箭头'}
+        </button>
+      </div>
+
+      <div className="toolbar-group">
+        <button
+          className="primary"
+          onClick={p.onOpenGoalPlanner}
+          title="整数目标规划：至多 6 个整数变量域、公式仿射展开、精确有理枚举与候选隔离复核"
+        >
+          整数目标规划
         </button>
       </div>
 
